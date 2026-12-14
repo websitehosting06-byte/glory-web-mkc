@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f9" id="meta-theme-color">
+<title>AASHISH GLORY — Admin Panel</title>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem("jxe_theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.getElementById("meta-theme-color");
+    if(m) m.content = t === "light" ? "#f3f5f9" : "#090b10";
+  }catch(e){}
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root,
+[data-theme="dark"]{
+  --bg:#090b10;--bg-2:#0f131c;--card:rgba(19,23,33,.84);--card-2:rgba(12,15,22,.78);--header-bg:rgba(12,15,22,.82);
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --gold:#e8c468;--gold2:#c89d3c;--gold-ink:#141108;
+  --violet:#a78bfa;--pink:#c084fc;--green:#34d399;--amber:#fbbf24;--red:#f87171;
+  --text:#f4f6fa;--dim:#9aa3b2;--muted:#677285;
+  --grid-line:rgba(255,255,255,.028);--orb-1:rgba(232,196,104,.11);--orb-2:rgba(52,211,153,.08);--orb-3:rgba(167,139,250,.09);
+  --shadow:0 18px 44px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
+}
+[data-theme="light"]{
+  --bg:#f3f5f9;--bg-2:#e9edf5;--card:rgba(255,255,255,.92);--card-2:rgba(241,244,249,.94);--header-bg:rgba(255,255,255,.86);
+  --line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.16);
+  --gold:#c27803;--gold2:#d97706;--gold-ink:#ffffff;
+  --violet:#7c3aed;--pink:#9333ea;--green:#059669;--amber:#d97706;--red:#dc2626;
+  --text:#0f172a;--dim:#475569;--muted:#64748b;
+  --grid-line:rgba(15,23,42,.038);--orb-1:rgba(217,119,6,.09);--orb-2:rgba(5,150,105,.07);--orb-3:rgba(124,58,237,.06);
+  --shadow:0 14px 34px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:88px;overflow-x:clip}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 65% 42% at 12% 0%, var(--orb-1), transparent 55%),
+    radial-gradient(ellipse 55% 40% at 88% 12%, var(--orb-2), transparent 52%),
+    radial-gradient(ellipse 50% 40% at 75% 88%, var(--orb-3), transparent 55%),
+    linear-gradient(160deg, var(--bg), var(--bg-2));
+  background-attachment:fixed;
+  color:var(--text);
+  padding-bottom:44px;
+  overflow-x:clip;
+  position:relative;
+  transition:background .25s ease, color .2s ease;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(to bottom,#000,transparent 92%);
+}
+.shell{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:18px 20px 60px}
+
+.theme-fab{
+  position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5100;
+  height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--card);color:var(--text);box-shadow:0 8px 22px rgba(0,0,0,.18);
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.theme-fab i{color:var(--gold)}
+
+/* Admin Login Gate */
+#login-screen{
+  position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:var(--bg);
+}
+.login-screen-inner{width:min(410px,100%)}
+.login-card{
+  position:relative;width:100%;padding:32px 26px 26px;border-radius:22px;overflow:hidden;
+  background:var(--card);border:1px solid var(--line2);box-shadow:var(--shadow);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.login-card::before{content:"";position:absolute;inset:0 24px auto;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--violet),transparent)}
+.lg-head{display:flex;align-items:center;gap:13px;margin-bottom:24px}
+.lg-ic{width:50px;height:50px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#0b0d12;flex-shrink:0}
+.lg-ic img{display:block;width:100%;height:100%;object-fit:cover}
+.lg-title{font-family:Orbitron,Inter,sans-serif;font-size:17px;font-weight:900;letter-spacing:1.5px;color:var(--text)}
+.lg-sub{font-size:10px;color:var(--dim);letter-spacing:1.6px;text-transform:uppercase;font-weight:700;margin-top:3px}
+.lg-field{position:relative;margin-bottom:12px}
+.lg-field i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.lg-field input{
+  width:100%;height:48px;padding:12px 46px 12px 42px;border-radius:12px;
+  border:1px solid var(--line2);background:var(--card-2);color:var(--text);
+  font-size:14px;outline:none;font-family:'JetBrains Mono',monospace;letter-spacing:1.4px;
+}
+.lg-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 16%,transparent)}
+.password-toggle{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+  border:0;border-radius:8px;background:transparent;color:var(--dim);cursor:pointer;display:grid;place-items:center;
+}
+.password-toggle:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+.lg-btn{
+  width:100%;height:48px;border:0;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:800;
+  letter-spacing:1.4px;text-transform:uppercase;color:var(--gold-ink);
+  background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 10px 26px color-mix(in srgb,var(--gold) 22%,transparent);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.lg-err{min-height:18px;text-align:center;margin-top:10px;color:var(--red);font-size:12px;font-weight:700}
+.login-note{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--muted);font-size:11px}
+.login-note i{color:var(--green)}
+
+#admin-content{display:none}
+.topbar{
+  position:sticky;top:10px;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;background:var(--header-bg);border:1px solid var(--line2);border-radius:16px;
+  margin-bottom:16px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow);
+}
+.tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+.tb-ic{width:42px;height:42px;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#0b0d12;flex-shrink:0}
+.tb-ic img{display:block;width:100%;height:100%;object-fit:cover}
+.tb-name{font-family:Orbitron,Inter,sans-serif;font-size:15px;font-weight:900;letter-spacing:1.2px;color:var(--text)}
+.tb-sub{font-size:10px;color:var(--dim);letter-spacing:1.4px;text-transform:uppercase;font-weight:700;margin-top:2px}
+.tb-acts{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+.btn{
+  min-height:38px;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--card-2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .16s,border-color .16s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--gold)}
+.btn.icon-only{width:38px;padding:0}
+.btn-danger{border-color:color-mix(in srgb,var(--red) 38%,transparent);color:var(--red)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--gold-ink);border:0;font-weight:800;box-shadow:0 8px 22px color-mix(in srgb,var(--gold) 22%,transparent)}
+.btn-violet{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;border:0;font-weight:800;box-shadow:0 8px 22px color-mix(in srgb,var(--violet) 24%,transparent)}
+
+.admin-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:18px 2px 14px}
+.intro-kicker{font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+.intro-title{font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:-.5px;color:var(--text);margin-top:4px}
+.intro-copy{font-size:12px;color:var(--dim);margin-top:4px}
+.admin-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-search{width:min(280px,100%);height:40px;padding:0 13px;border:1px solid var(--line2);border-radius:10px;background:var(--card-2);color:var(--text);font-size:13px;outline:none}
+.admin-search:focus{border-color:var(--gold)}
+
+.admin-nav{
+  position:sticky;top:82px;z-index:90;display:flex;gap:5px;overflow-x:auto;
+  margin:0 0 16px;padding:6px;border:1px solid var(--line2);border-radius:14px;
+  background:var(--header-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  scrollbar-width:none;
+}
+.admin-nav::-webkit-scrollbar{display:none}
+.admin-nav a{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:9px;
+  color:var(--dim);text-decoration:none;font-size:11.5px;font-weight:700;white-space:nowrap;transition:.16s;
+}
+.admin-nav a:hover,.admin-nav a.active{background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--text)}
+.admin-nav a.active{box-shadow:inset 2px 0 var(--gold)}
+.admin-nav i{font-size:12px;color:var(--gold)}
+
+.adm-bulk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button.adm-chip-btn{
+  height:36px;padding:0 12px;border-radius:10px;font-size:11.5px;font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line2);color:var(--text);cursor:pointer;transition:.15s;
+}
+button.adm-chip-btn:hover{border-color:var(--gold)}
+button.adm-chip-btn.gold{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 36%,transparent);color:var(--gold)}
+button.adm-chip-btn.emerald{background:color-mix(in srgb,var(--green) 14%,transparent);border-color:color-mix(in srgb,var(--green) 36%,transparent);color:var(--green)}
+button.adm-chip-btn.danger{background:color-mix(in srgb,var(--red) 12%,transparent);border-color:color-mix(in srgb,var(--red) 35%,transparent);color:var(--red)}
+button.adm-chip-btn.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--gold-ink);border-color:transparent}
+
+.stat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.stat-box .lbl{font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.9px;font-weight:800;margin-bottom:6px}
+.stat-box .val{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:900;color:var(--gold)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);min-width:0;scroll-margin-top:135px}
+.section-card{margin-top:14px}
+.card-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-ic{width:32px;height:32px;border-radius:9px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.card-title{font-size:13.5px;font-weight:800;color:var(--text)}
+.card-body{padding:16px}
+
+.eng-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.field{margin-bottom:12px;min-width:0}
+.field label{display:block;font-size:10px;color:var(--dim);font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.field input,.field textarea,.field select{
+  width:100%;min-height:42px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--card-2);color:var(--text);font-size:13.5px;outline:none;
+}
+.field input:focus,.field textarea:focus{border-color:var(--gold)}
+.field textarea{resize:vertical;min-height:84px}
+
+.info{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 10%,transparent);border:1px solid color-mix(in srgb,var(--gold) 24%,transparent);color:var(--dim);font-size:11.5px;line-height:1.55;margin-bottom:12px;display:flex;gap:8px}
+.info i{color:var(--gold);margin-top:2px;flex-shrink:0}
+
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;font-weight:700;display:none}
+.msg.ok{background:color-mix(in srgb,var(--green) 12%,transparent);border:1px solid color-mix(in srgb,var(--green) 35%,transparent);color:var(--green);display:block}
+.msg.err{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);color:var(--red);display:block}
+
+.scroll{max-height:420px;overflow-y:auto;padding:12px 14px}
+.row{
+  padding:12px 14px;border-radius:11px;background:var(--card-2);border:1px solid var(--line);
+  margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0;
+}
+.row:last-child{margin-bottom:0}
+.row-code{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.4px}
+.row-meta{display:flex;gap:10px;font-size:11px;color:var(--dim);margin-top:4px;flex-wrap:wrap}
+.row-meta b{color:var(--green)}
+.row-meta .used{color:var(--red)}
+.copy{padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line2);color:var(--text);font-size:11px;font-weight:700;cursor:pointer}
+.copy:hover{color:var(--gold);border-color:var(--gold)}
+.user-name{font-size:13px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.user-meta{font-size:11px;color:var(--dim);margin-top:4px}
+.user-cred{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:900;color:var(--gold)}
+
+.adm-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button.adm-sm{
+  height:30px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:700;
+  background:var(--card);border:1px solid var(--line2);color:var(--text);
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;
+}
+button.adm-sm.gold{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 35%,transparent);color:var(--gold)}
+button.adm-sm.danger{background:color-mix(in srgb,var(--red) 12%,transparent);border-color:color-mix(in srgb,var(--red) 35%,transparent);color:var(--red)}
+
+.adm-log-row{font:500 11px/1.45 JetBrains Mono,monospace;padding:7px 10px;border-radius:8px;background:var(--card-2);border:1px solid var(--line);color:var(--dim);margin-bottom:5px;word-break:break-word}
+.adm-log-row.ok,.adm-log-row.success{color:var(--green);border-color:color-mix(in srgb,var(--green) 26%,transparent)}
+.adm-log-row.error{color:var(--red);border-color:color-mix(in srgb,var(--red) 28%,transparent)}
+.adm-log-row.warning{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 26%,transparent)}
+.adm-log-t{color:var(--muted);margin-right:8px}
+
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:12px}
+.empty i{font-size:28px;color:var(--muted);opacity:.5;display:block;margin-bottom:10px}
+
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line2);color:var(--text);font-size:12px;font-weight:700;min-width:220px;box-shadow:0 12px 30px rgba(0,0,0,.22);animation:slideIn .25s}
+.toast.success{border-color:color-mix(in srgb,var(--green) 45%,transparent);color:var(--green)}
+.toast.error{border-color:color-mix(in srgb,var(--red) 45%,transparent);color:var(--red)}
+.toast.info{border-color:color-mix(in srgb,var(--violet) 45%,transparent);color:var(--violet)}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+/* Confirm Popup */
+#adm-pop-bg{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(6,7,10,.72);backdrop-filter:blur(10px)}
+#adm-pop-card{width:min(390px,100%);padding:22px 20px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line2);box-shadow:0 28px 80px rgba(0,0,0,.45)}
+.adm-pop-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#adm-pop-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:color-mix(in srgb,var(--gold) 15%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);color:var(--gold)}
+.adm-pop-ey{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+#adm-pop-tt{font-size:15px;font-weight:800;color:var(--text);margin-top:2px}
+#adm-pop-msg{font-size:12.5px;line-height:1.5;color:var(--dim);margin-bottom:14px}
+#adm-pop-input{display:none;width:100%;height:42px;padding:0 12px;border-radius:10px;background:var(--card-2);border:1px solid var(--line2);color:var(--text);margin-bottom:14px;outline:none}
+.adm-pop-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+@media(min-width:900px){
+  .shell{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:20px;align-items:start}
+  .topbar,.admin-intro{grid-column:1/-1}
+  .admin-nav{grid-column:1;grid-row:3 / span 6;align-self:start;top:86px;flex-direction:column;overflow:visible;margin:0;padding:10px}
+  .adm-bulk-bar,.stat-strip,.grid#tools,.section-card{grid-column:2}
+}
+@media(max-width:899px){.stat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  body{background-attachment:scroll}
+  .topbar,.admin-nav,.login-card,#adm-pop-bg{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .shell{padding:12px 12px calc(34px + env(safe-area-inset-bottom))}
+  .topbar{position:relative;top:auto;padding:11px 12px;margin-bottom:12px}
+  .admin-nav{top:8px;margin-bottom:12px}
+  .admin-tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .admin-search{width:100%;font-size:16px;height:44px}
+  .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid,.eng-grid{grid-template-columns:1fr}
+  .field input,.field textarea,.lg-field input,#adm-pop-input{font-size:16px}
+  .scroll{max-height:52svh;padding:10px}
+  #create-user-box .eng-grid{grid-template-columns:1fr!important}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+    <button type="button" class="theme-fab" id="theme-fab" onclick="toggleTheme()" aria-label="Toggle light or dark theme">
+        <i class="fa-solid fa-sun" id="theme-icon-fab"></i>
+        <span id="theme-label-fab">Light</span>
+    </button>
+    <div class="login-screen-inner"><div class="login-card">
+        <div class="lg-head">
+            <div class="lg-ic"><img src="/assets/guild-emblem.png?v=5" alt=""></div>
+            <div><div class="lg-title">ADMIN PANEL</div><div class="lg-sub">Master Access</div></div>
+        </div>
+        <form onsubmit="submitPw(event)">
+            <div class="lg-field"><i class="fa-solid fa-lock"></i>
+                <input id="pw" type="password" placeholder="ADMIN PASSWORD" autocomplete="current-password" required aria-label="Admin password">
+                <button class="password-toggle" id="pw-toggle" type="button" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button>
+            </div>
+            <div id="lg-err" class="lg-err" role="alert" aria-live="polite"></div>
+            <button class="lg-btn" id="admin-login-btn" type="submit"><i class="fa-solid fa-unlock"></i> Unlock Admin</button>
+        </form>
+        <div class="login-note"><i class="fa-solid fa-lock"></i><span>Protected admin access · Secure session</span></div>
+    </div></div>
+</div>
+
+<div id="admin-content">
+<div class="shell">
+    <div class="topbar">
+        <div class="tb-left">
+            <div class="tb-ic"><img src="/assets/guild-emblem.png?v=5" alt=""></div>
+            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">AASHISH GLORY • Master Control</div></div>
+        </div>
+        <div class="tb-acts">
+            <button class="btn icon-only" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light or dark theme" title="Switch Theme"><i class="fa-solid fa-sun" id="theme-icon"></i></button>
+            <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
+        </div>
+    </div>
+
+    <div class="admin-intro"><div><div class="intro-kicker">AASHISH GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
+
+    <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
+
+    <!-- Master Quick Controls -->
+    <div class="adm-bulk-bar">
+        <button class="adm-chip-btn gold" type="button" onclick="bulkAction('sync_guilds')"><i class="fa-solid fa-arrows-rotate"></i>Sync All Guilds</button>
+        <button class="adm-chip-btn emerald" type="button" onclick="bulkAction('resume_all')"><i class="fa-solid fa-play"></i>Resume All Bots</button>
+        <button class="adm-chip-btn" type="button" onclick="bulkAction('pause_all')"><i class="fa-solid fa-pause"></i>Pause All Bots</button>
+        <button class="adm-chip-btn gold" type="button" onclick="bulkAction('restart_all')"><i class="fa-solid fa-rotate"></i>Restart All Squads</button>
+        <button class="adm-chip-btn danger" type="button" onclick="bulkAction('clear_logs')"><i class="fa-solid fa-broom"></i>Clear Logs</button>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="stat-strip" id="overview">
+        <div class="stat-box"><div class="lbl">Total Users</div><div class="val" id="st-users">0</div></div>
+        <div class="stat-box"><div class="lbl">Credits Remaining</div><div class="val" id="st-credits">0</div></div>
+        <div class="stat-box"><div class="lbl">Bots Online</div><div class="val" id="st-bots">0</div></div>
+        <div class="stat-box"><div class="lbl">Live Matches</div><div class="val" id="st-matches">0</div></div>
+        <div class="stat-box"><div class="lbl">Live Glory</div><div class="val" id="st-glory">0</div></div>
+        <div class="stat-box"><div class="lbl">Coupons</div><div class="val" id="st-coupons">0</div></div>
+    </div>
+
+    <div class="card section-card" id="squads">
+        <div class="card-head" style="justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-server"></i></div><div class="card-title">Live Squads & Guild Control</div></div>
+            <span id="adm-sq-cnt" style="font:700 11px JetBrains Mono,monospace;color:var(--gold)">0 active</span>
+        </div>
+        <div class="scroll" id="squads-box" style="max-height:300px"><div class="empty"><i class="fa-solid fa-server"></i>Loading squads...</div></div>
+    </div>
+
+    <div class="grid" id="tools">
+        <div class="card" id="notices">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bullhorn"></i></div><div class="card-title">Create Notice (Site-wide)</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>Users will see this popup every time they open the dashboard (until they dismiss or you delete it).</div></div>
+                <div class="field"><label>Title</label><input id="nt-title" type="text" placeholder="e.g. Important Update"></div>
+                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="e.g. IND Server Maintenance..."></textarea></div>
+                <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createNotice()"><i class="fa-solid fa-plus"></i> Post Notice</button>
+                <div id="nt-resp" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">Create Coupons</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>1 credit = 1 bot. Generate 1 to 20 codes at once.</div></div>
+                <div class="eng-grid">
+                    <div class="field"><label>Credits Each</label><input id="cp-credits" type="number" min="1" max="1000" value="4"></div>
+                    <div class="field"><label>Quantity (1-20)</label><input id="cp-count" type="number" min="1" max="20" value="1"></div>
+                </div>
+                <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createCoupon()"><i class="fa-solid fa-plus"></i> Generate Coupon(s)</button>
+                <div id="cp-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">Add Credits Manually</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>Directly add credits to a user's account.</div></div>
+                <div class="field"><label>Username</label><input id="ac-user" type="text" placeholder="username"></div>
+                <div class="field"><label>Amount</label><input id="ac-amt" type="number" value="10"></div>
+                <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="addCredits()"><i class="fa-solid fa-coins"></i> Add Credits</button>
+                <div id="ac-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card" id="engine">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-sliders"></i></div><div class="card-title">Engine Live Tuning</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-bolt"></i><div>Adjust parallel limits & timeouts live without restarting the server. Set <b>0</b> for unlimited parallel matches.</div></div>
+                <div class="eng-grid">
+                    <div class="field"><label>Max Parallel Matches (0=Unlimited)</label><input id="eng-conc" type="number" min="0" max="100" value="0"></div>
+                    <div class="field"><label>Match Idle Timeout (sec)</label><input id="eng-idle" type="number" min="8" max="300" value="22"></div>
+                    <div class="field"><label>Search Timeout (sec)</label><input id="eng-search" type="number" min="15" max="180" value="45"></div>
+                    <div class="field"><label>Token Cache TTL (sec)</label><input id="eng-ttl" type="number" min="300" max="43200" value="21600"></div>
+                </div>
+                <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="saveEngineSettings()"><i class="fa-solid fa-check"></i> Apply Settings Live</button>
+                <div id="eng-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-list"></i></div><div class="card-title">Active Notices</div></div>
+            <div class="scroll" id="notices-box" style="max-height:220px"><div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div></div>
+        </div>
+    </div>
+
+    <div class="card section-card" id="coupons">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">All Coupons</div></div>
+            <div class="adm-acts">
+                <button class="adm-chip-btn active" type="button" data-cf="all" onclick="setCouponFilter('all',this)">All</button>
+                <button class="adm-chip-btn" type="button" data-cf="unused" onclick="setCouponFilter('unused',this)">Unused</button>
+                <button class="adm-chip-btn" type="button" data-cf="used" onclick="setCouponFilter('used',this)">Used</button>
+                <button class="adm-chip-btn danger" type="button" onclick="clearUsedCoupons()"><i class="fa-solid fa-trash"></i>Clear Used</button>
+            </div>
+        </div>
+        <div class="scroll" id="coupons-box"><div class="empty"><i class="fa-solid fa-ticket"></i>Loading...</div></div>
+    </div>
+
+    <div class="card section-card" id="logs">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-terminal"></i></div><div class="card-title">Live Console Logs</div></div>
+            <div class="adm-acts">
+                <button class="adm-chip-btn active" type="button" data-lf="all" onclick="setLogFilter('all',this)">All</button>
+                <button class="adm-chip-btn" type="button" data-lf="match" onclick="setLogFilter('match',this)">Matches</button>
+                <button class="adm-chip-btn" type="button" data-lf="error" onclick="setLogFilter('error',this)">Errors</button>
+            </div>
+        </div>
+        <div class="scroll" id="logs-box" style="max-height:260px"><div class="empty"><i class="fa-solid fa-terminal"></i>Loading logs...</div></div>
+    </div>
+
+    <div class="card section-card" id="users">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-users"></i></div><div class="card-title">All Users</div></div>
+            <button class="adm-chip-btn gold" type="button" onclick="toggleCreateUserBox()"><i class="fa-solid fa-user-plus"></i>New User</button>
+        </div>
+        <div id="create-user-box" style="display:none;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card-2)">
+            <div class="eng-grid" style="grid-template-columns:1fr 1fr 110px auto;align-items:end">
+                <div class="field" style="margin:0"><label>Username</label><input id="nu-name" type="text" placeholder="username"></div>
+                <div class="field" style="margin:0"><label>Password (≥4)</label><input id="nu-pw" type="text" placeholder="password"></div>
+                <div class="field" style="margin:0"><label>Credits</label><input id="nu-cr" type="number" min="0" value="4"></div>
+                <button class="btn btn-gold" type="button" onclick="admCreateUser()" style="height:42px"><i class="fa-solid fa-check"></i> Create</button>
+            </div>
+        </div>
+        <div class="scroll" id="users-box"><div class="empty"><i class="fa-solid fa-users"></i>Loading...</div></div>
+    </div>
+
+    <div class="card section-card" id="history">
+        <div class="card-head"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">Launch History (all users)</div></div>
+        <div class="scroll" id="history-box"><div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>Loading...</div></div>
+    </div>
+</div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<div id="adm-pop-bg">
+    <div id="adm-pop-card">
+        <div class="adm-pop-head">
+            <div id="adm-pop-ic"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+                <div class="adm-pop-ey">Admin Control</div>
+                <div id="adm-pop-tt">Confirm Action</div>
+            </div>
+        </div>
+        <div id="adm-pop-msg"></div>
+        <input id="adm-pop-input" type="text">
+        <div class="adm-pop-acts">
+            <button type="button" id="adm-pop-no" class="btn">Cancel</button>
+            <button type="button" id="adm-pop-yes" class="btn btn-danger">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function syncThemeUI(){
+    const t = document.documentElement.getAttribute("data-theme") || "light";
+    const cls = t === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun";
+    const ic = document.getElementById("theme-icon");
+    const ic2 = document.getElementById("theme-icon-fab");
+    const lb = document.getElementById("theme-label-fab");
+    const m = document.getElementById("meta-theme-color");
+    if(ic) ic.className = cls;
+    if(ic2) ic2.className = cls;
+    if(lb) lb.textContent = t === "light" ? "Dark" : "Light";
+    if(m) m.content = t === "light" ? "#f3f5f9" : "#090b10";
+}
+function toggleTheme(){
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("jxe_theme", next); }catch(e){}
+    syncThemeUI();
+}
+syncThemeUI();
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function toast(msg, type="info"){
+    const w = document.getElementById("toast-wrap");
+    const t = document.createElement("div");
+    t.className = "toast " + type; t.innerText = msg;
+    w.appendChild(t);
+    setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),300)},3000);
+}
+
+async function submitPw(e){
+    e.preventDefault();
+    const pw = document.getElementById("pw").value;
+    const err = document.getElementById("lg-err");
+    const loginButton = document.getElementById("admin-login-btn");
+    err.innerText = "";
+    loginButton.disabled = true;
+    loginButton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying access';
+    try{
+        const r = await fetch("/api/admin/login", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({password: pw})});
+        const d = await r.json();
+        if(d.ok){ showAdminContent(); }
+        else { err.innerText = d.error || "Wrong password"; }
+    }catch(ex){ err.innerText = "Network error"; }
+    finally{loginButton.disabled = false;loginButton.innerHTML = '<i class="fa-solid fa-unlock"></i> Unlock Admin';}
+}
+
+let _admTouchUntil = 0;
+window.addEventListener("touchmove", ()=>{ _admTouchUntil = Date.now() + 900; }, {passive:true});
+window.addEventListener("scroll", ()=>{ if(window.innerWidth <= 768) _admTouchUntil = Date.now() + 700; }, {passive:true});
+
+function showAdminContent(){
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("admin-content").style.display = "block";
+    refreshAll();
+    setInterval(()=>{
+        if(document.visibilityState !== "visible") return;
+        if(Date.now() < _admTouchUntil) return;
+        refreshAll();
+    }, 8000);
+}
+
+async function refreshAll(){
+    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadNotices(); loadHistory();
+}
+
+async function checkSession(){
+    try{
+        const r = await fetch("/api/auth/me", {credentials:"same-origin", cache:"no-store"});
+        const d = await r.json();
+        if(d.ok && d.is_admin) showAdminContent();
+    }catch(e){}
+}
+
+async function loadStats(){
+    try{
+        const r = await fetch("/api/admin/stats");
+        const d = await r.json();
+        if(!d.ok) return;
+        document.getElementById("st-users").innerText = d.total_users;
+        document.getElementById("st-credits").innerText = d.total_credits;
+        document.getElementById("st-bots").innerText = `${d.online_bots||0}/${d.total_bots||0}`;
+        document.getElementById("st-matches").innerText = d.active_matches || 0;
+        document.getElementById("st-glory").innerText = Number(d.total_glory||0).toLocaleString();
+        document.getElementById("st-coupons").innerText = d.total_coupons;
+    }catch(e){}
+}
+
+async function bulkAction(action){
+    if(action === "clear_logs" && !(await adminConfirm("Clear Logs", "Clear all live console logs from memory?"))) return;
+    if(action === "restart_all" && !(await adminConfirm("Restart All Squads", "Reconnect every active squad and restart matchmaking?"))) return;
+    try{
+        const r = await fetch("/api/admin/bulk", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action})});
+        const d = await r.json();
+        const okMsg = action === "sync_guilds" ? `Synced ${d.synced||0} guilds` : (action === "restart_all" ? `Restarted ${d.restarted||0} bots` : `Action ${action} done`);
+        toast(d.ok ? okMsg : (d.error||"Failed"), d.ok ? "success" : "error");
+        refreshAll();
+    }catch(e){ toast("Network error", "error"); }
+}
+
+let _logFilter = "all";
+function setLogFilter(mode, btn){
+    _logFilter = mode || "all";
+    document.querySelectorAll("[data-lf]").forEach(b=>b.classList.remove("active"));
+    if(btn) btn.classList.add("active");
+    loadLogs();
+}
+
+async function loadLogs(){
+    try{
+        const r = await fetch("/api/admin/logs");
+        const d = await r.json();
+        const box = document.getElementById("logs-box");
+        if(!box) return;
+        let items = d.ok ? (d.logs || []) : [];
+        if(_logFilter === "match") items = items.filter(x => /match|team|squad|glory/i.test(String(x.message||"")));
+        if(_logFilter === "error") items = items.filter(x => ["error","warning"].includes(String(x.level||"").toLowerCase()) || /err|fail|timeout|disconnect/i.test(String(x.message||"")));
+        items = items.slice(-60).reverse();
+        if(!items.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-terminal"></i>No matching logs</div>'; return; }
+        box.innerHTML = items.map(x => {
+            const lvl = String(x.level || "info").toLowerCase();
+            return `<div class="adm-log-row ${esc(lvl)}"><span class="adm-log-t">[${esc(x.time||"")}]</span>${esc(x.message||"")}</div>`;
+        }).join("");
+    }catch(e){}
+}
+
+async function loadSquads(){
+    try{
+        const r = await fetch("/api/admin/squads");
+        const d = await r.json();
+        const box = document.getElementById("squads-box");
+        const teams = d.ok ? (d.teams || []) : [];
+        document.getElementById("adm-sq-cnt").innerText = `${teams.length} squad${teams.length===1?"":"s"}`;
+        if(!teams.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-server"></i>No active squads</div>'; return; }
+        box.innerHTML = teams.map(t => {
+            const gid = String(t.group_id || t.clan_id || "");
+            const cName = (t.clan_info && t.clan_info.clan_name) || t.clan_name || ("Guild " + (t.clan_id||""));
+            return `<div class="row" style="flex-wrap:wrap;gap:10px">
+                <div style="flex:1;min-width:180px">
+                    <div class="user-name">#${esc(gid)} · ${esc(cName)} <span style="color:var(--gold);font-size:10px">[${esc(t.region||"BD")}]</span></div>
+                    <div class="row-meta">${t.alive_bots||0}/${t.count||4} bots · <b>${t.active_matches||0}</b> live · <b>${t.matches_played||0}</b> done · Guild: <b>${Number(t.group_glory||0).toLocaleString()} G</b></div>
+                </div>
+                <div class="adm-acts">
+                    <button class="adm-sm" type="button" onclick="admTeamAct('${esc(gid)}','toggle_pause')"><i class="fa-solid fa-pause"></i>Pause/Run</button>
+                    <button class="adm-sm gold" type="button" onclick="admTeamAct('${esc(gid)}','restart')"><i class="fa-solid fa-rotate"></i>Restart</button>
+                    <button class="adm-sm danger" type="button" onclick="admTeamDel('${esc(gid)}')"><i class="fa-solid fa-trash"></i>Delete</button>
+                </div>
+            </div>`;
+        }).join("");
+    }catch(e){}
+}
+
+async function admTeamAct(gid, action){
+    if(action === "restart" && !(await adminConfirm("Restart Squad #" + gid, "Reconnect all bots in Squad #" + gid + "?"))) return;
+    try{
+        await fetch("/api/team/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: gid, action})});
+        toast("Updated Squad #" + gid, "success");
+        setTimeout(refreshAll, 500);
+    }catch(e){ toast("Action failed", "error"); }
+}
+
+async function admTeamDel(gid){
+    if(!(await adminConfirm("Delete Squad #" + gid, "Stop and permanently remove Squad #" + gid + "?"))) return;
+    try{
+        await fetch("/api/team/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: gid})});
+        toast("Deleted Squad #" + gid, "success");
+        setTimeout(refreshAll, 500);
+    }catch(e){ toast("Delete failed", "error"); }
+}
+
+async function loadEngineSettings(){
+    try{
+        const r = await fetch("/api/admin/settings");
+        const d = await r.json();
+        if(!d.ok) return;
+        const setIfIdle = (id, v) => { const el = document.getElementById(id); if(el && document.activeElement !== el) el.value = v; };
+        setIfIdle("eng-conc", d.max_concurrent_matches);
+        setIfIdle("eng-idle", d.match_idle_timeout);
+        setIfIdle("eng-search", d.match_search_timeout);
+        setIfIdle("eng-ttl", d.token_cache_ttl);
+    }catch(e){}
+}
+
+async function saveEngineSettings(){
+    const payload = {
+        max_concurrent_matches: parseInt(document.getElementById("eng-conc").value || "0", 10),
+        match_idle_timeout: parseFloat(document.getElementById("eng-idle").value || "22"),
+        match_search_timeout: parseFloat(document.getElementById("eng-search").value || "45"),
+        token_cache_ttl: parseInt(document.getElementById("eng-ttl").value || "21600", 10),
+    };
+    const msg = document.getElementById("eng-msg");
+    try{
+        const r = await fetch("/api/admin/settings", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+        const d = await r.json();
+        if(d.ok){ msg.className="msg ok"; msg.innerText="Settings applied live!"; toast("Engine settings updated", "success"); }
+        else { msg.className="msg err"; msg.innerText=d.error||"Failed"; }
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function createNotice(){
+    const title = document.getElementById("nt-title").value.trim();
+    const msg = document.getElementById("nt-msg").value.trim();
+    const resp = document.getElementById("nt-resp");
+    resp.className = "msg";
+    if(!title || !msg){ toast("Title & message required", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg})});
+        const d = await r.json();
+        if(d.ok){
+            resp.className = "msg ok";
+            resp.innerText = "✅ Notice posted!";
+            document.getElementById("nt-title").value = "";
+            document.getElementById("nt-msg").value = "";
+            toast("Notice posted", "success");
+            loadNotices();
+        } else {
+            resp.className = "msg err";
+            resp.innerText = "❌ " + (d.error || "Failed");
+        }
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function loadNotices(){
+    try{
+        const r = await fetch("/api/admin/notices");
+        const d = await r.json();
+        const box = document.getElementById("notices-box");
+        if(!d.ok || !d.notices || !d.notices.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div>'; return; }
+        box.innerHTML = d.notices.map(n => `
+            <div class="row">
+                <div style="flex:1;min-width:0">
+                    <div class="user-name">${esc(n.title)}</div>
+                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}</div>
+                </div>
+                <button class="copy" onclick="dismissNotice('${esc(n.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>`).join("");
+    }catch(e){}
+}
+
+function adminConfirm(title, message, withInput=false, placeholder="", okLabel="Confirm"){
+    const bg = document.getElementById("adm-pop-bg");
+    const inp = document.getElementById("adm-pop-input");
+    const yesBtn = document.getElementById("adm-pop-yes");
+    document.getElementById("adm-pop-tt").innerText = title || "Confirm";
+    document.getElementById("adm-pop-msg").innerText = message || "";
+    inp.style.display = withInput ? "block" : "none";
+    inp.value = "";
+    inp.placeholder = placeholder || "";
+    yesBtn.innerText = okLabel;
+    bg.style.display = "flex";
+    if(withInput) setTimeout(()=>inp.focus(), 50);
+    return new Promise(res => {
+        const done = v => { bg.style.display = "none"; res(v); };
+        yesBtn.onclick = () => done(withInput ? inp.value : true);
+        document.getElementById("adm-pop-no").onclick = () => done(withInput ? null : false);
+        bg.onclick = e => { if(e.target === bg) done(withInput ? null : false); };
+    });
+}
+
+async function dismissNotice(id){
+    if(!(await adminConfirm("Delete Notice", "Remove this notice for all users?"))) return;
+    try{
+        await fetch("/api/admin/notice/dismiss", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id})});
+        toast("Notice deleted", "success");
+        loadNotices();
+    }catch(e){ toast("Failed", "error"); }
+}
+
+async function createCoupon(){
+    const credits = parseInt(document.getElementById("cp-credits").value,10);
+    const count = Math.max(1, Math.min(20, parseInt((document.getElementById("cp-count")?.value) || "1", 10)));
+    const msg = document.getElementById("cp-msg");
+    msg.className = "msg";
+    if(!credits || credits < 1){ toast("Credits ≥ 1", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/coupon/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({credits, count})});
+        const d = await r.json();
+        if(d.ok){
+            const list = d.codes || [d.code];
+            msg.className = "msg ok";
+            msg.innerHTML = list.length > 1
+                ? `✅ Generated <b>${list.length}</b> codes (${d.credits} cr) <button class="adm-sm gold" type="button" onclick="copyCode('${esc(list.join("\\n"))}')" style="margin-left:8px">Copy All</button>`
+                : "✅ <b>" + esc(d.code) + "</b> (" + d.credits + " credits)";
+            toast(`Created ${list.length} coupon(s)`, "success");
+            loadCoupons(); loadStats();
+        } else { msg.className = "msg err"; msg.innerText = "❌ " + (d.error||"Failed"); }
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function addCredits(){
+    const username = document.getElementById("ac-user").value.trim();
+    const amount = parseInt(document.getElementById("ac-amt").value,10);
+    const msg = document.getElementById("ac-msg");
+    msg.className = "msg";
+    if(!username){ toast("Username required", "error"); return; }
+    if(!amount){ toast("Amount required", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/credits/add", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, amount})});
+        const d = await r.json();
+        if(d.ok){
+            msg.className = "msg ok";
+            msg.innerText = "✅ Added. New balance: " + d.new_balance;
+            toast("Credits added", "success");
+            loadUsers(); loadStats();
+        } else { msg.className = "msg err"; msg.innerText = "❌ " + (d.error||"Failed"); }
+    }catch(e){ toast("Network error", "error"); }
+}
+
+let _couponFilter = "all";
+function setCouponFilter(mode, btn){
+    _couponFilter = mode;
+    document.querySelectorAll("[data-cf]").forEach(b=>b.classList.remove("active"));
+    if(btn) btn.classList.add("active");
+    loadCoupons();
+}
+
+async function deleteCoupon(code){
+    if(!(await adminConfirm("Delete Coupon", "Delete coupon " + code + "?"))) return;
+    try{
+        await fetch("/api/admin/coupon/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code})});
+        toast("Deleted " + code, "success");
+        loadCoupons(); loadStats();
+    }catch(e){ toast("Failed", "error"); }
+}
+
+async function clearUsedCoupons(){
+    if(!(await adminConfirm("Clear Used Coupons", "Remove all already redeemed coupons?"))) return;
+    try{
+        const r = await fetch("/api/admin/coupon/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({mode:"used"})});
+        const d = await r.json();
+        toast("Cleared " + (d.removed||0) + " used coupons", "success");
+        loadCoupons(); loadStats();
+    }catch(e){ toast("Failed", "error"); }
+}
+
+async function loadCoupons(){
+    try{
+        const r = await fetch("/api/admin/coupons");
+        const d = await r.json();
+        const box = document.getElementById("coupons-box");
+        let list = d.ok ? (d.coupons || []) : [];
+        if(_couponFilter === "unused") list = list.filter(c=>!c.used_by);
+        if(_couponFilter === "used") list = list.filter(c=>Boolean(c.used_by));
+        if(!list.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-ticket"></i>No matching coupons</div>'; return; }
+        box.innerHTML = list.map(c => `
+            <div class="row" style="flex-wrap:wrap">
+                <div style="flex:1;min-width:160px">
+                    <div class="row-code">${esc(c.code)}</div>
+                    <div class="row-meta"><span><b>${c.credits}</b> credits</span>
+                        ${c.used_by ? `<span class="used">Used by <b>${esc(c.used_by)}</b></span>` : '<span style="color:var(--green)">Unused</span>'}
+                    </div>
+                </div>
+                <div class="adm-acts">
+                    <button class="adm-sm" onclick="copyCode('${esc(c.code)}')"><i class="fa-solid fa-copy"></i>Copy</button>
+                    <button class="adm-sm danger" onclick="deleteCoupon('${esc(c.code)}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>`).join("");
+    }catch(e){}
+}
+
+async function admQuickCredit(username, delta){
+    try{
+        const r = await fetch("/api/admin/credits/add", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, amount: delta})});
+        const d = await r.json();
+        toast(d.ok ? `${username}: ${d.new_balance} credits` : (d.error||"Failed"), d.ok ? "success" : "error");
+        loadUsers(); loadStats();
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function admResetPw(username){
+    const pw = await adminConfirm("Reset Password", "Enter new password (min 4 chars) for " + username, true, "New password...", "Update Password");
+    if(pw === null) return;
+    if(String(pw).trim().length < 4){ toast("Min 4 characters required", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/user/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, action:"reset_password", password: String(pw).trim()})});
+        const d = await r.json();
+        toast(d.ok ? "Password updated for " + username : (d.error||"Failed"), d.ok ? "success" : "error");
+    }catch(e){ toast("Network error", "error"); }
+}
+
+function toggleCreateUserBox(){
+    const el = document.getElementById("create-user-box");
+    if(el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+async function admCreateUser(){
+    const username = (document.getElementById("nu-name")?.value || "").trim().toLowerCase();
+    const password = (document.getElementById("nu-pw")?.value || "").trim();
+    const credits = parseInt(document.getElementById("nu-cr")?.value || "0", 10);
+    if(username.length < 3){ toast("Username min 3 chars", "error"); return; }
+    if(password.length < 4){ toast("Password min 4 chars", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/user/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, action:"create_user", password, credits})});
+        const d = await r.json();
+        if(d.ok){
+            toast("Created user @" + d.username, "success");
+            document.getElementById("nu-name").value = "";
+            document.getElementById("nu-pw").value = "";
+            toggleCreateUserBox();
+            loadUsers(); loadStats();
+        } else { toast(d.error || "Failed", "error"); }
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function admDeleteUser(username){
+    if(!(await adminConfirm("Delete User", "Permanently delete user " + username + "?"))) return;
+    try{
+        const r = await fetch("/api/admin/user/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, action:"delete_user"})});
+        const d = await r.json();
+        toast(d.ok ? "Deleted user " + username : (d.error||"Failed"), d.ok ? "success" : "error");
+        loadUsers(); loadStats();
+    }catch(e){ toast("Network error", "error"); }
+}
+
+async function loadUsers(){
+    try{
+        const r = await fetch("/api/admin/users");
+        const d = await r.json();
+        const box = document.getElementById("users-box");
+        if(!d.ok || !d.users || !d.users.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-users"></i>No users yet</div>'; return; }
+        box.innerHTML = d.users.map(u => `
+            <div class="row" style="flex-wrap:wrap;gap:10px">
+                <div style="flex:1;min-width:150px"><div class="user-name">${esc(u.username)} <span style="color:var(--gold);font-family:JetBrains Mono,monospace;font-size:12px">(${u.credits} cr)</span></div>
+                    <div class="user-meta">${(u.guilds||[]).length} squads launched</div></div>
+                <div class="adm-acts">
+                    <button class="adm-sm gold" type="button" onclick="admQuickCredit('${esc(u.username)}',10)">+10</button>
+                    <button class="adm-sm" type="button" onclick="admQuickCredit('${esc(u.username)}',-10)">-10</button>
+                    <button class="adm-sm" type="button" onclick="admResetPw('${esc(u.username)}')"><i class="fa-solid fa-key"></i>PW</button>
+                    <button class="adm-sm danger" type="button" onclick="admDeleteUser('${esc(u.username)}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>`).join("");
+    }catch(e){}
+}
+
+async function loadHistory(){
+    try{
+        const r = await fetch("/api/admin/history");
+        const d = await r.json();
+        const box = document.getElementById("history-box");
+        if(!d.ok || !d.history || !d.history.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>No history yet</div>'; return; }
+        box.innerHTML = d.history.map(h => {
+            const ts = h.at ? new Date(h.at*1000).toLocaleString() : "—";
+            return `<div class="row">
+                <div><div class="user-name">@${esc(h.username)} → ${esc(h.guild_name || h.guild_id)}</div>
+                    <div class="user-meta">${esc(h.region||"BD")} • ${h.count} bots • ${ts}</div></div>
+            </div>`;
+        }).join("");
+    }catch(e){}
+}
+
+function copyCode(code){
+    if(navigator.clipboard){ navigator.clipboard.writeText(code).then(()=>toast("Copied", "success")); }
+    else { toast("Code: " + code, "info"); }
+}
+
+document.getElementById("admin-search").addEventListener("input", e=>{
+    const query=e.target.value.trim().toLowerCase();
+    document.querySelectorAll("#notices-box .row,#coupons-box .row,#users-box .row,#history-box .row").forEach(row=>{
+        row.hidden=query!==""&&!row.textContent.toLowerCase().includes(query);
+    });
+});
+document.querySelectorAll(".admin-nav a").forEach(link=>link.addEventListener("click",()=>{
+    document.querySelectorAll(".admin-nav a").forEach(item=>item.classList.remove("active"));
+    link.classList.add("active");
+}));
+const refreshButton=document.getElementById("refresh-admin");
+async function manualRefreshAdmin(){
+    refreshButton.disabled=true;
+    refreshButton.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Refreshing';
+    try{await refreshAll();}finally{refreshButton.disabled=false;refreshButton.innerHTML='<i class="fa-solid fa-rotate"></i> Refresh data';}
+}
+
+async function logout(){
+    await fetch("/api/auth/logout", {method:"POST"});
+    location.href = "/admin-panel";
+}
+
+checkSession();
+document.getElementById("pw-toggle").addEventListener("click",()=>{
+    const password=document.getElementById("pw"),button=document.getElementById("pw-toggle"),visible=password.type==="password";
+    password.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"Hide password":"Show password");button.innerHTML=visible?'<i class="fa-solid fa-eye-slash"></i>':'<i class="fa-solid fa-eye"></i>';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="monetag" content="d87b31207c029e2edd2bdb4ea8c200cf">
+<meta name="theme-color" content="#f3f5f9" id="meta-theme-color">
+<title>AASHISH GLORY — Sign In</title>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem("jxe_theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.getElementById("meta-theme-color");
+    if(m) m.content = t === "light" ? "#f3f5f9" : "#090b10";
+  }catch(e){}
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root,
+[data-theme="dark"]{
+  --bg:#090b10;
+  --bg-2:#0f131c;
+  --surface:rgba(19,23,33,.82);
+  --surface-2:rgba(12,15,22,.72);
+  --border:rgba(255,255,255,.10);
+  --border-strong:rgba(255,255,255,.18);
+  --text:#f4f6fa;
+  --dim:#9aa3b2;
+  --muted:#677285;
+  --gold:#e8c468;
+  --gold-2:#c89d3c;
+  --gold-ink:#141108;
+  --emerald:#34d399;
+  --violet:#a78bfa;
+  --danger:#f87171;
+  --grid-line:rgba(255,255,255,.03);
+  --orb-1:rgba(232,196,104,.13);
+  --orb-2:rgba(52,211,153,.09);
+  --orb-3:rgba(167,139,250,.10);
+  --shadow:0 28px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09);
+}
+[data-theme="light"]{
+  --bg:#f3f5f9;
+  --bg-2:#e9edf5;
+  --surface:rgba(255,255,255,.88);
+  --surface-2:rgba(241,244,249,.9);
+  --border:rgba(15,23,42,.10);
+  --border-strong:rgba(15,23,42,.18);
+  --text:#0f172a;
+  --dim:#475569;
+  --muted:#64748b;
+  --gold:#c27803;
+  --gold-2:#d97706;
+  --gold-ink:#ffffff;
+  --emerald:#059669;
+  --violet:#7c3aed;
+  --danger:#dc2626;
+  --grid-line:rgba(15,23,42,.04);
+  --orb-1:rgba(217,119,6,.10);
+  --orb-2:rgba(5,150,105,.08);
+  --orb-3:rgba(124,58,237,.07);
+  --shadow:0 22px 55px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.9);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--text);overflow-x:clip}
+body{
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse 65% 45% at 15% 10%, var(--orb-1), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 85%, var(--orb-2), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 75% 12%, var(--orb-3), transparent 55%),
+    linear-gradient(155deg, var(--bg), var(--bg-2));
+  position:relative;
+  transition:background .25s ease, color .2s ease;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(ellipse 85% 80% at 50% 45%, #000 40%, transparent 100%);
+}
+.theme-fab{
+  position:fixed;
+  top:max(14px,env(safe-area-inset-top));
+  right:14px;
+  z-index:20;
+  height:40px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  color:var(--text);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.theme-fab:hover{transform:translateY(-1px);border-color:var(--gold)}
+.theme-fab i{color:var(--gold);font-size:13px}
+
+.card{
+  position:relative;
+  z-index:1;
+  width:min(100%,420px);
+  padding:32px 28px 26px;
+  border-radius:22px;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  animation:loginIn .45s cubic-bezier(.2,.8,.2,1) both;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  left:24px;
+  right:24px;
+  top:0;
+  height:2px;
+  border-radius:999px;
+  background:linear-gradient(90deg, transparent, var(--gold), var(--emerald), transparent);
+  opacity:.8;
+}
+@keyframes loginIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+
+.logo-row{display:flex;align-items:center;gap:13px;margin-bottom:24px}
+.logo-box{
+  width:50px;height:50px;border-radius:14px;flex-shrink:0;overflow:hidden;
+  border:1px solid var(--border-strong);
+  background:#0b0d12;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.logo-box img{display:block;width:100%;height:100%;object-fit:cover}
+.brand-name{font-family:Orbitron,Inter,sans-serif;font-size:20px;font-weight:900;letter-spacing:1.4px;color:var(--text)}
+.brand-sub{color:var(--dim);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;margin-top:3px}
+
+.hero{margin:2px 0 18px}
+.hero h1{
+  font-family:Orbitron,Inter,sans-serif;
+  font-size:18px;font-weight:900;letter-spacing:.6px;color:var(--text);
+}
+.hero p{font-size:12px;line-height:1.5;color:var(--dim);margin-top:7px}
+.discord-desc{
+  font-size:12px;line-height:1.6;color:var(--dim);
+  margin-bottom:16px;text-align:center;
+}
+.powered{
+  margin-top:12px;text-align:center;
+  font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.2px;
+}
+.powered i{color:#5865f2;margin-right:5px}
+.discord-box{text-align:center}
+.discord-btn{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:52px;
+  padding:8px 14px;border-radius:13px;text-decoration:none;
+  background:linear-gradient(135deg,#5865f2,#4752c4);
+  color:#fff;box-shadow:0 10px 26px rgba(88,101,242,.30), inset 0 1px 0 rgba(255,255,255,.16);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+.discord-btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 32px rgba(88,101,242,.38)}
+.discord-btn:active{transform:translateY(0)}
+.discord-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.disc-ic{
+  width:32px;height:32px;flex-shrink:0;border-radius:9px;
+  display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:15px;
+}
+.discord-btn .label{flex:1;text-align:left;font-size:14px;font-weight:800;letter-spacing:.2px}
+.discord-btn .arrow{font-size:12px;opacity:.75}
+.foot{
+  margin-top:18px;padding-top:13px;border-top:1px solid var(--border);
+  text-align:center;color:var(--muted);font-size:9.5px;letter-spacing:1.6px;
+  text-transform:uppercase;font-weight:700;
+}
+
+@media(max-width:600px){
+  .card{padding:26px 20px 22px;border-radius:20px}
+  .discord-btn{min-height:54px}
+  .hero h1{font-size:17px}
+}
+@media(max-width:768px){
+  .card,.theme-fab{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
+</head>
+<body>
+<button type="button" class="theme-fab" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme">
+    <i class="fa-solid fa-sun" id="theme-icon"></i>
+    <span id="theme-label">Light</span>
+</button>
+
+<div class="card">
+    <div class="logo-row">
+        <div class="logo-box"><img src="/assets/guild-emblem.png?v=5" alt="AASHISH"></div>
+        <div>
+            <div class="brand-name">AASHISH GLORY</div>
+            <div class="brand-sub">Bot Control Panel</div>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>Continue with Discord</h1>
+        <p>Link your account for seamless access.</p>
+    </div>
+
+    <div class="discord-box">
+        <div class="discord-desc">Securely sign in to your panel account without a password using your Discord account email.</div>
+        <a class="discord-btn" href="/auth/discord">
+            <span class="disc-ic"><i class="fa-brands fa-discord"></i></span>
+            <span class="label">Continue with Discord</span>
+            <i class="fa-solid fa-chevron-right arrow"></i>
+        </a>
+        <div class="powered"><i class="fa-brands fa-discord"></i> Powered by Discord authentication</div>
+    </div>
+
+    <div class="foot">AASHISH BR RANK GLORY SYSTEM</div>
+</div>
+
+<script>
+function syncThemeUI(){
+    const t = document.documentElement.getAttribute("data-theme") || "light";
+    const ic = document.getElementById("theme-icon");
+    const lb = document.getElementById("theme-label");
+    const m = document.getElementById("meta-theme-color");
+    if(ic) ic.className = t === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun";
+    if(lb) lb.textContent = t === "light" ? "Dark" : "Light";
+    if(m) m.content = t === "light" ? "#f3f5f9" : "#090b10";
+}
+function toggleTheme(){
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("jxe_theme", next); }catch(e){}
+    syncThemeUI();
+}
+syncThemeUI();
+
+// Discord-only login: the only way in is /auth/discord.
+</script>
+</body>
+</html>
