@@ -5845,7 +5845,18 @@ async def main():
             print_warning("Shutting down...")
             print_success("Closed.")
 if __name__ == bytes([_x ^ 83 for _x in [12, 12, 62, 50, 58, 61, 12, 12]]).decode('utf-8'):
+    # Railway / cloud has no interactive terminal. Run the website only and
+    # skip all input() prompts (also auto-detected when stdin is not a TTY).
     try:
-        asyncio.run(main())
+        _interactive = sys.stdin.isatty()
+    except Exception:
+        _interactive = False
+    _web_only = os.environ.get("WEB_ONLY", "").strip().lower() in ("1", "true", "yes") or not _interactive
+    try:
+        if _web_only:
+            import web_app
+            asyncio.run(web_app.run())
+        else:
+            asyncio.run(main())
     except KeyboardInterrupt:
-        print_warning(bytes([_x ^ 83 for _x in [32, 39, 60, 35, 35, 54, 55]]).decode('utf-8'))
+        print_warning("AASHISH Web System stopped.")
